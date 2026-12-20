@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARUN CAD STUDIO — Architecture, CAD &amp; 3D Visualisation</title>
+<meta name="description" content="Architectural planning, detailed 2D CAD drawings and realistic 3D visualisation. Share your project and we'll get back to you.">
+<meta name="theme-color" content="#0a0a0a">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Manrope:wght@500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,0,0&display=block" rel="stylesheet">
+
+<style>
+/* ============================================================
+   DESIGN TOKENS (taken from the Figma file)
+   ============================================================ */
+:root {
+  --bg-base:   #0a0a0a;
+  --bg-alt:    #111315;
+  --bg-card:   #17191c;
+  --bg-avatar: #1f2227;
+  --line:      #26282b;
+  --line-strong: #454749;
+  --gold:      #d6a96c;
+  --on-gold:   #291800;
+  --text:      #f5f5f2;
+  --muted:     #a5a7aa;
+  --error:     #ef7d72;
+  --success:   #7fc99a;
+
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-head: 'Manrope', 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --container: 1280px;
+  --gutter: 24px;
+  --section-pad: 96px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 24px;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+.icon {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal; font-style: normal;
+  line-height: 1; letter-spacing: normal; text-transform: none;
+  white-space: nowrap; word-wrap: normal; direction: ltr;
+  -webkit-font-feature-settings: 'liga'; font-feature-settings: 'liga';
+  display: inline-block; flex: none;
+  user-select: none;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* ---------- Shared type styles ---------- */
+.eyebrow {
+  font-size: 12px; line-height: 16px; font-weight: 600;
+  letter-spacing: 1.8px; text-transform: uppercase; color: var(--gold);
+}
+.h2 {
+  font-family: var(--font-head); font-weight: 500;
+  font-size: clamp(30px, 4vw, 40px); line-height: 1.2; letter-spacing: -0.8px;
+  color: var(--text);
+}
+.lead { font-size: 17px; line-height: 28px; color: var(--muted); }
+.h3 {
+  font-family: var(--font-head); font-weight: 600;
+  font-size: 20px; line-height: 28px; letter-spacing: -0.2px; color: var(--text);
+}
+.body-sm { font-size: 15px; line-height: 24px; color: var(--muted); }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 17px 33px;
+  border: 1px solid var(--gold); border-radius: 4px;
+  background: var(--gold); color: var(--on-gold);
+  font-size: 13px; line-height: 18px; font-weight: 600;
+  letter-spacing: 0.8px; text-transform: uppercase;
+  cursor: pointer; text-align: center;
+  transition: background .2s, border-color .2s, color .2s, transform .2s;
+}
+.btn .icon { font-size: 18px; width: 18px; height: 18px; transition: transform .2s; }
+.btn:hover { background: #e2b97d; border-color: #e2b97d; }
+.btn:hover .icon { transform: translateX(2px); }
+.btn--ghost { background: rgba(10,10,10,.7); border-color: var(--line-strong); color: var(--text); }
+.btn--ghost:hover { background: rgba(10,10,10,.9); border-color: var(--gold); color: var(--gold); }
+.btn--outline { background: transparent; border-color: var(--line-strong); color: var(--text); padding: 9px 25px; }
+.btn--outline:hover { background: transparent; border-color: var(--gold); color: var(--gold); }
+.btn[disabled] { opacity: .75; cursor: progress; pointer-events: none; }
+
+/* ============================================================
+   1. HERO
+   ============================================================ */
+.hero {
+  position: relative; display: flex; align-items: center;
+  min-height: 840px; padding-block: 74px 75px;
+  border-bottom: 1px solid var(--line);
+  overflow: hidden; isolation: isolate;
+  background: var(--bg-base);
+}
+.hero__bg { position: absolute; inset: 0; z-index: -4; }
+.hero__bg img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.hero__grid {
+  position: absolute; inset: 0; z-index: -3; pointer-events: none;
+  background-image:
+    linear-gradient(90deg, rgba(245,245,242,.04) 1.3889%, rgba(245,245,242,0) 1.3889%),
+    linear-gradient(180deg, rgba(245,245,242,.04) 1.3889%, rgba(245,245,242,0) 1.3889%);
+  background-size: 72px 72px;
+}
+.hero__scrim-x { position: absolute; inset: 0; z-index: -2;
+  background: linear-gradient(90deg, #0a0a0a 0%, rgba(10,10,10,.85) 50%, rgba(10,10,10,.35) 100%); }
+.hero__scrim-y { position: absolute; inset: 0; z-index: -1;
+  background: linear-gradient(0deg, #0a0a0a 0%, rgba(10,10,10,0) 50%, rgba(10,10,10,.4) 100%); }
+
+.hero .container { padding-block: 96px; }
+.hero__content { display: flex; flex-direction: column; gap: 24px; max-width: 768px; }
+.hero h1 {
+  font-family: var(--font-head); font-weight: 700;
+  font-size: clamp(38px, 6vw, 64px); line-height: 1.094; letter-spacing: -1.5px;
+}
+.hero .lead { max-width: 697px; }
+.hero__actions { display: flex; flex-wrap: wrap; gap: 16px; padding-top: 8px; }
+.hero__tagline {
+  padding-top: 17px; border-top: 1px solid rgba(245,245,242,.1);
+  font-size: 12px; line-height: 16px; font-weight: 600;
+  letter-spacing: 1.8px; text-transform: uppercase; color: var(--muted);
+}
+.scroll-cue {
+  position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-size: 12px; line-height: 16px; font-weight: 600;
+  letter-spacing: 1.8px; text-transform: uppercase; color: var(--muted);
+  transition: color .2s;
+}
+.scroll-cue:hover { color: var(--gold); }
+.scroll-cue .icon { font-size: 18px; animation: bob 2s ease-in-out infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+/* ============================================================
+   SECTION SHELL
+   ============================================================ */
+.section { padding-block: var(--section-pad) 97px; border-bottom: 1px solid var(--line); }
+.section--alt  { background: var(--bg-alt); }
+.section--base { background: var(--bg-base); }
+.stack-32 { display: flex; flex-direction: column; gap: 32px; }
+.section-head { display: flex; flex-direction: column; gap: 16px; max-width: 672px; }
+.section-head--row {
+  max-width: none; flex-direction: row; align-items: flex-end;
+  justify-content: space-between; flex-wrap: wrap; gap: 24px;
+}
+.section-head--row > .section-head { max-width: 672px; }
+
+/* ============================================================
+   2. APPROACH
+   ============================================================ */
+.cards-4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 24px; }
+.card {
+  display: flex; flex-direction: column; gap: 76px;
+  padding: 33px; background: var(--bg-card);
+  border: 1px solid var(--line); border-radius: 8px;
+  transition: border-color .25s, transform .25s;
+}
+.card:hover { border-color: rgba(214,169,108,.5); transform: translateY(-2px); }
+.card__head { display: flex; flex-direction: column; gap: 16px; }
+.card__icon { font-size: 28px; color: var(--gold); }
+.card:last-child { gap: 24px; }
+
+.metrics {
+  display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px;
+  padding-top: 33px; border-top: 1px solid var(--line);
+}
+.metric { display: flex; flex-direction: column; gap: 4px; }
+.metric__value { font-family: var(--font-head); font-weight: 600; font-size: 20px; line-height: 28px; letter-spacing: -0.2px; color: var(--gold); }
+.metric__label { font-size: 13px; line-height: 20px; letter-spacing: .1px; color: var(--muted); }
+
+/* ============================================================
+   3. SERVICES / SHOWCASE
+   ============================================================ */
+.cards-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 24px; }
+.showcase {
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: 1px; overflow: hidden;
+  background: var(--bg-card); border: 1px solid var(--line); border-radius: 8px;
+  transition: border-color .25s, transform .25s;
+}
+.showcase:hover { border-color: rgba(214,169,108,.5); transform: translateY(-2px); }
+.showcase__media { aspect-ratio: 4 / 3; background: var(--bg-alt); overflow: hidden; }
+.showcase__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .6s ease; }
+.showcase:hover .showcase__media img { transform: scale(1.03); }
+.img-missing { visibility: hidden; }
+.showcase__body { display: flex; flex-direction: column; gap: 8px; padding: 32px; }
+.showcase__foot { border-top: 1px solid var(--line); padding: 21px 32px 34px; }
+.link-cta {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: none; border: 0; padding: 0; cursor: pointer;
+  font-size: 13px; line-height: 18px; font-weight: 600;
+  letter-spacing: .8px; text-transform: uppercase; color: var(--gold);
+  text-align: left;
+}
+.link-cta .icon { font-size: 18px; transition: transform .2s; }
+.link-cta:hover .icon { transform: translateX(3px); }
+
+/* ============================================================
+   4. ENQUIRY
+   ============================================================ */
+.enquiry { display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 32px; align-items: start; }
+.enquiry__copy { grid-column: 1 / span 5; display: flex; flex-direction: column; gap: 24px; }
+.enquiry__copy-top { display: flex; flex-direction: column; gap: 16px; }
+.ticks { list-style: none; margin: 0; padding: 17px 0 0; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 16px; }
+.ticks li { display: flex; align-items: center; gap: 16px; color: var(--text); font-size: 15px; line-height: 24px; }
+.ticks .icon { font-size: 20px; color: var(--gold); }
+
+.form-card {
+  grid-column: 6 / span 7; padding: 33px;
+  background: var(--bg-card); border: 1px solid var(--line); border-radius: 8px;
+}
+.form { display: flex; flex-direction: column; gap: 24px; }
+.form__row { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; }
+.field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.field label { font-size: 13px; line-height: 20px; letter-spacing: .1px; color: var(--text); }
+.req { color: var(--gold); }
+.control {
+  width: 100%; padding: 17px;
+  background: var(--bg-alt); border: 1px solid var(--line); border-radius: 4px;
+  font-size: 15px; line-height: 24px; color: var(--text);
+  transition: border-color .2s, box-shadow .2s;
+}
+.control::placeholder { color: rgba(165,167,170,.6); }
+.control:hover { border-color: var(--line-strong); }
+.control:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(214,169,108,.18); }
+textarea.control { min-height: 138px; resize: vertical; }
+select.control {
+  appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 48px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%23a5a7aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center;
+}
+select.control:invalid { color: var(--text); }
+select.control option { background: var(--bg-alt); color: var(--text); }
+.field.has-error .control { border-color: var(--error); }
+.field.has-error .control:focus { box-shadow: 0 0 0 3px rgba(239,125,114,.2); }
+.field__error { min-height: 0; font-size: 13px; line-height: 18px; color: var(--error); }
+.field__error:empty { display: none; }
+
+/* honeypot: hidden from people and screen readers, visible to bots */
+.hp { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.submit-wrap { display: flex; flex-direction: column; gap: 8px; padding-top: 4px; }
+.submit-wrap .btn { width: 100%; }
+.privacy { text-align: center; font-size: 13px; line-height: 20px; letter-spacing: .1px; color: var(--muted); }
+.spinner {
+  width: 16px; height: 16px; border-radius: 50%;
+  border: 2px solid rgba(41,24,0,.3); border-top-color: var(--on-gold);
+  animation: spin .7s linear infinite; display: none;
+}
+.btn.is-loading .spinner { display: inline-block; }
+.btn.is-loading .icon { display: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.status {
+  display: none; padding: 14px 16px; border-radius: 4px;
+  font-size: 14px; line-height: 21px; border: 1px solid;
+}
+.status.is-visible { display: block; }
+.status--success { color: var(--success); border-color: rgba(127,201,154,.4); background: rgba(127,201,154,.08); }
+.status--error   { color: var(--error);   border-color: rgba(239,125,114,.4); background: rgba(239,125,114,.08); }
+.status--info    { color: var(--muted);   border-color: var(--line-strong);   background: rgba(255,255,255,.03); }
+
+/* ============================================================
+   5. TESTIMONIALS
+   ============================================================ */
+.badge {
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 17px;
+  background: var(--bg-card); border: 1px solid var(--line); border-radius: 4px;
+  font-size: 13px; line-height: 18px; font-weight: 600; letter-spacing: .8px;
+}
+.badge .icon { font-size: 18px; color: var(--gold); }
+.quote { display: flex; flex-direction: column; gap: 24px; padding: 33px; background: var(--bg-card); border: 1px solid var(--line); border-radius: 8px; }
+.quote__top { display: flex; align-items: center; justify-content: space-between; }
+.quote__mark { font-size: 28px; color: rgba(214,169,108,.7); }
+.quote__rating { font-size: 12px; line-height: 16px; font-weight: 600; letter-spacing: 1.8px; text-transform: uppercase; color: var(--muted); }
+.quote__text { font-style: italic; font-size: 15px; line-height: 24px; color: var(--muted); }
+.quote__foot { display: flex; align-items: center; gap: 16px; padding-top: 17px; margin-top: auto; border-top: 1px solid var(--line); }
+.avatar { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--bg-avatar); border: 1px solid var(--line); }
+.avatar .icon { font-size: 18px; color: var(--muted); }
+.quote__name { font-family: var(--font-head); font-weight: 500; font-size: 18px; line-height: 26px; letter-spacing: -.1px; color: var(--text); }
+.quote__role { font-size: 13px; line-height: 20px; letter-spacing: .1px; color: var(--muted); }
+
+/* ============================================================
+   6. FAQ
+   ============================================================ */
+.faq-layout { display: grid; grid-template-columns: repeat(12, minmax(0,1fr)); gap: 32px; align-items: start; }
+.faq-intro { grid-column: 1 / span 4; display: flex; flex-direction: column; gap: 16px; }
+.faq-list { grid-column: 5 / span 8; border-top: 1px solid var(--line); }
+.faq-item { border-bottom: 1px solid var(--line); }
+.faq-item summary {
+  display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  padding-block: 24px; cursor: pointer; list-style: none;
+  font-family: var(--font-head); font-weight: 500; font-size: 18px; line-height: 26px; letter-spacing: -.1px; color: var(--text);
+}
+.faq-item summary::-webkit-details-marker { display: none; }
+.faq-item summary:hover { color: var(--gold); }
+.faq-item summary .icon { font-size: 22px; color: var(--gold); transition: transform .25s; }
+.faq-item[open] summary .icon { transform: rotate(45deg); }
+.faq-item[open] summary { padding-bottom: 12px; }
+.faq-answer { padding: 0 0 25px; max-width: 779px; }
+
+/* ============================================================
+   7. FINAL CTA
+   ============================================================ */
+.cta { position: relative; isolation: isolate; overflow: hidden; padding: 96px 192px 97px; border-bottom: 1px solid var(--line); background: var(--bg-alt); }
+.cta__bg { position: absolute; inset: 0; z-index: -2; }
+.cta__bg img { width: 100%; height: 100%; object-fit: cover; }
+.cta__overlay { position: absolute; inset: 0; z-index: -1; background: rgba(10,10,10,.8); }
+.cta__inner { max-width: 896px; margin-inline: auto; padding-inline: 24px; display: flex; flex-direction: column; align-items: center; gap: 24px; text-align: center; }
+.cta__inner .lead { max-width: 672px; }
+.cta__actions { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-top: 4px; }
+.cta__note { font-size: 13px; line-height: 20px; letter-spacing: .1px; color: var(--muted); }
+
+.desk { display: inline; }
+
+/* ---------- Scroll reveal (only active when JS runs) ---------- */
+.js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .6s ease, transform .6s ease; }
+.js .reveal.is-in { opacity: 1; transform: none; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 1100px) {
+  .cards-4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .card, .card:last-child { gap: 40px; }
+  .cta { padding-inline: 48px; }
+}
+@media (max-width: 960px) {
+  :root { --section-pad: 72px; }
+  .cards-3 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .enquiry, .faq-layout { grid-template-columns: 1fr; }
+  .enquiry__copy, .form-card, .faq-intro, .faq-list { grid-column: 1 / -1; }
+  .hero { min-height: 760px; }
+}
+@media (max-width: 720px) {
+  :root { --gutter: 20px; --section-pad: 64px; }
+  .section { padding-bottom: 65px; }
+  .cards-4, .cards-3, .metrics { grid-template-columns: 1fr; }
+  .card, .card:last-child { gap: 28px; }
+  .hero { min-height: 0; padding-block: 40px 88px; }
+  .hero .container { padding-block: 48px; }
+  .hero__actions .btn { width: 100%; }
+  .hero__tagline { line-height: 20px; }
+  .section-head--row { align-items: flex-start; }
+  .form__row { grid-template-columns: 1fr; }
+  .form-card { padding: 24px 20px; }
+  .showcase__body { padding: 24px; }
+  .showcase__foot { padding: 18px 24px 26px; }
+  .faq-item summary { font-size: 16px; line-height: 24px; }
+  .cta { padding: 72px 0 73px; }
+  .cta__inner { padding-inline: var(--gutter); }
+  .cta__actions .btn, .cta__actions { width: 100%; }
+  .desk { display: none; }
+  .scroll-cue { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .js .reveal { opacity: 1; transform: none; }
+}
+</style>
+</head>
+
+<body>
+<main id="top">
+
+  <!-- ================= 1. HERO ================= -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero__bg"><img src="images/hero-bg.png" alt="" fetchpriority="high"></div>
+    <div class="hero__grid"></div>
+    <div class="hero__scrim-x"></div>
+    <div class="hero__scrim-y"></div>
+
+    <div class="container">
+      <div class="hero__content">
+        <p class="eyebrow">ARCHITECTURE · CAD · 3D VISUALISATION</p>
+        <h1 id="hero-title">Your Vision. Our Design.<br>A Space Beyond<br>Expectations.</h1>
+        <p class="lead">Every great project starts with an idea. We help turn those ideas into thoughtfully designed spaces through creative architectural planning, detailed CAD drawings, and realistic 3D visualisations.</p>
+        <div class="hero__actions">
+          <a class="btn" href="#enquiry">Start Your Project <span class="icon" aria-hidden="true">arrow_forward</span></a>
+          <a class="btn btn--ghost" href="#work">Explore Our Work</a>
+        </div>
+        <p class="hero__tagline">CREATIVE THINKING · PRECISE PLANNING · QUALITY DESIGN</p>
+      </div>
+    </div>
+
+    <a class="scroll-cue" href="#approach" aria-label="Scroll to Our Approach">
+      <span>Scroll</span><span class="icon" aria-hidden="true">south</span>
+    </a>
+  </section>
+
+  <!-- ================= 2. OUR APPROACH ================= -->
+  <section class="section section--alt" id="approach" aria-labelledby="approach-title">
+    <div class="container stack-32">
+      <div class="section-head reveal">
+        <p class="eyebrow">OUR APPROACH</p>
+        <h2 class="h2" id="approach-title">Built on Ideas. Driven by Design.</h2>
+        <p class="lead">Every project is an opportunity to create something meaningful. Our focus is on combining creativity, attention to detail, and practical design thinking to bring every vision closer to reality.</p>
+      </div>
+
+      <div class="cards-4">
+        <article class="card reveal">
+          <div class="card__head">
+            <span class="icon card__icon" aria-hidden="true">architecture</span>
+            <h3 class="h3">Design Excellence</h3>
+          </div>
+          <p class="body-sm">Thoughtful designs that balance appearance, functionality, and practicality.</p>
+        </article>
+        <article class="card reveal">
+          <div class="card__head">
+            <span class="icon card__icon" aria-hidden="true">straighten</span>
+            <h3 class="h3">Attention to Detail</h3>
+          </div>
+          <p class="body-sm">Careful planning and precise drawings at every stage of the design process.</p>
+        </article>
+        <article class="card reveal">
+          <div class="card__head">
+            <span class="icon card__icon" aria-hidden="true">view_in_ar</span>
+            <h3 class="h3">Creative Visualisation</h3>
+          </div>
+          <p class="body-sm">Helping clients understand their ideas through clear and realistic design presentations.</p>
+        </article>
+        <article class="card reveal">
+          <div class="card__head">
+            <span class="icon card__icon" aria-hidden="true">handshake</span>
+            <h3 class="h3">Client-Focused Approach</h3>
+          </div>
+          <p class="body-sm">Every project begins with understanding the client's needs, goals, and expectations.</p>
+        </article>
+      </div>
+
+      <!-- Placeholder metrics, exactly as in the Figma design: replace the [bracketed] text with real figures -->
+      <div class="metrics reveal">
+        <div class="metric"><p class="metric__value">[Projects Completed]</p><p class="metric__label">Architectural, CAD &amp; 3D Visualisation</p></div>
+        <div class="metric"><p class="metric__value">[Happy Clients]</p><p class="metric__label">Homeowners, Architects &amp; Developers</p></div>
+        <div class="metric"><p class="metric__value">[Years of Experience]</p><p class="metric__label">Dedicated Practice &amp; Precision Drafting</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 3. SERVICES & SHOWCASE ================= -->
+  <section class="section section--base" id="work" aria-labelledby="work-title">
+    <div class="container stack-32">
+      <div class="section-head section-head--row reveal">
+        <div class="section-head">
+          <p class="eyebrow">CAPABILITIES &amp; SELECTED WORK</p>
+          <h2 class="h2" id="work-title">From Technical CAD Drawings<br class="desk"> to Photorealistic 3D Spaces.</h2>
+        </div>
+        <a class="btn btn--outline" href="#enquiry">Request a Consultation <span class="icon" aria-hidden="true">arrow_forward</span></a>
+      </div>
+
+      <div class="cards-3">
+        <article class="showcase reveal">
+          <div>
+            <div class="showcase__media"><img src="images/showcase-exterior.png" alt="Contemporary residential pavilion 3D exterior architectural render" loading="lazy" width="800" height="600"></div>
+            <div class="showcase__body">
+              <p class="eyebrow">EXTERIOR VISUALISATION</p>
+              <h3 class="h3">3D Exterior Design &amp; Massing</h3>
+              <p class="body-sm">Contemporary residential facades, architectural lighting studies, and natural material compositions rendered with realism.</p>
+            </div>
+          </div>
+          <div class="showcase__foot">
+            <button type="button" class="link-cta" data-service="Exterior 3D Visualisation">Enquire Exterior 3D <span class="icon" aria-hidden="true">arrow_forward</span></button>
+          </div>
+        </article>
+
+        <article class="showcase reveal">
+          <div>
+            <div class="showcase__media"><img src="images/showcase-cad.png" alt="Precision 2D CAD architectural floor plan and technical drafting sheet" loading="lazy" width="800" height="600"></div>
+            <div class="showcase__body">
+              <p class="eyebrow">PRECISION DRAFTING</p>
+              <h3 class="h3">2D CAD Drawings &amp; Planning</h3>
+              <p class="body-sm">Accurate architectural floor plans, elevations, sections, and spatial layouts built for clarity from concept to execution.</p>
+            </div>
+          </div>
+          <div class="showcase__foot">
+            <button type="button" class="link-cta" data-service="2D CAD Drafting">Enquire CAD Drafting <span class="icon" aria-hidden="true">arrow_forward</span></button>
+          </div>
+        </article>
+
+        <article class="showcase reveal">
+          <div>
+            <div class="showcase__media"><img src="images/showcase-interior.png" alt="Sophisticated modern living room 3D interior visualisation" loading="lazy" width="800" height="600"></div>
+            <div class="showcase__body">
+              <p class="eyebrow">INTERIOR VISUALISATION</p>
+              <h3 class="h3">3D Interior Spaces &amp; Modelling</h3>
+              <p class="body-sm">Atmospheric interior renders showcasing spatial flow, custom joinery, textures, and balanced architectural illumination.</p>
+            </div>
+          </div>
+          <div class="showcase__foot">
+            <button type="button" class="link-cta" data-service="Interior 3D Visualisation">Enquire Interior 3D <span class="icon" aria-hidden="true">arrow_forward</span></button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 4. ENQUIRY FORM ================= -->
+  <section class="section section--alt" id="enquiry" aria-labelledby="enquiry-title">
+    <div class="container">
+      <div class="enquiry">
+        <div class="enquiry__copy reveal">
+          <div class="enquiry__copy-top">
+            <p class="eyebrow">LET'S WORK TOGETHER</p>
+            <h2 class="h2" id="enquiry-title">Have a Project in Mind?<br class="desk"> Let's Make It Happen.</h2>
+            <p class="lead">Whether you're planning a new space, exploring a design concept, or looking for professional CAD and 3D visualisation support, we'd love to hear about it. Let's understand your ideas and explore how we can bring them to life.</p>
+          </div>
+          <ul class="ticks">
+            <li><span class="icon" aria-hidden="true">forum</span>Personalised project discussions.</li>
+            <li><span class="icon" aria-hidden="true">mark_chat_read</span>Clear communication.</li>
+            <li><span class="icon" aria-hidden="true">design_services</span>Design-focused solutions.</li>
+          </ul>
+        </div>
+
+        <div class="form-card reveal">
+          <form class="form" id="enquiryForm" novalidate>
+            <div class="form__row">
+              <div class="field" data-field="name">
+                <label for="name">Full Name <span class="req" aria-hidden="true">*</span></label>
+                <input class="control" id="name" name="name" type="text" autocomplete="name" placeholder="Enter your full name" maxlength="100" required aria-describedby="name-err">
+                <p class="field__error" id="name-err" role="alert"></p>
+              </div>
+              <div class="field" data-field="email">
+                <label for="email">Email Address <span class="req" aria-hidden="true">*</span></label>
+                <input class="control" id="email" name="email" type="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required aria-describedby="email-err">
+                <p class="field__error" id="email-err" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="form__row">
+              <div class="field" data-field="phone">
+                <label for="phone">Phone Number</label>
+                <input class="control" id="phone" name="phone" type="tel" autocomplete="tel" placeholder="[Contact Number]" maxlength="20" aria-describedby="phone-err">
+                <p class="field__error" id="phone-err" role="alert"></p>
+              </div>
+              <div class="field" data-field="projectType">
+                <label for="projectType">Project Type <span class="req" aria-hidden="true">*</span></label>
+                <select class="control" id="projectType" name="projectType" required aria-describedby="projectType-err">
+                  <option value="" selected>Select a service</option>
+                  <option>Exterior 3D Visualisation</option>
+                  <option>Interior 3D Visualisation</option>
+                  <option>2D CAD Drafting</option>
+                  <option>Architectural Planning</option>
+                  <option>Other</option>
+                </select>
+                <p class="field__error" id="projectType-err" role="alert"></p>
+              </div>
+            </div>
+
+            <div class="field" data-field="location">
+              <label for="location">Project Location</label>
+              <input class="control" id="location" name="location" type="text" autocomplete="address-level2" placeholder="City, Country" maxlength="150" aria-describedby="location-err">
+              <p class="field__error" id="location-err" role="alert"></p>
+            </div>
+
+            <div class="field" data-field="message">
+              <label for="message">Tell Us About Your Project <span class="req" aria-hidden="true">*</span></label>
+              <textarea class="control" id="message" name="message" rows="5" maxlength="3000" placeholder="Share your space type, approximate dimensions, timeline, or any reference ideas..." required aria-describedby="message-err"></textarea>
+              <p class="field__error" id="message-err" role="alert"></p>
+            </div>
+
+            <!-- Honeypot: leave empty. Bots fill it; people never see it. -->
+            <div class="hp" aria-hidden="true">
+              <label for="website">Website</label>
+              <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+            </div>
+
+            <div class="status" id="formStatus" role="status" aria-live="polite"></div>
+
+            <div class="submit-wrap">
+              <button class="btn" type="submit" id="submitBtn">
+                <span class="spinner" aria-hidden="true"></span>
+                <span id="submitLabel">Send My Enquiry</span>
+                <span class="icon" aria-hidden="true">send</span>
+              </button>
+              <p class="privacy">Your project details are treated with care and used only to respond to your enquiry.</p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 5. CLIENT FEEDBACK ================= -->
+  <section class="section section--base" id="reviews" aria-labelledby="reviews-title">
+    <div class="container stack-32">
+      <div class="section-head section-head--row reveal">
+        <div class="section-head">
+          <p class="eyebrow">CLIENT EXPERIENCES</p>
+          <h2 class="h2" id="reviews-title">Good Design Starts With Listening.<br class="desk"> Great Results Speak for Themselves.</h2>
+          <p class="lead">Every project is built around communication, understanding, and attention to detail. We value the people behind every project and aim to make the design journey as smooth as possible.</p>
+        </div>
+        <span class="badge"><span class="icon" aria-hidden="true">verified</span>Your Experience Matters.</span>
+      </div>
+
+      <!-- Placeholder testimonials, as in the Figma design: replace with verified client reviews -->
+      <div class="cards-3">
+        <article class="quote reveal">
+          <div>
+            <div class="quote__top"><span class="icon quote__mark" aria-hidden="true">format_quote</span><span class="quote__rating">[RATING]</span></div>
+            <p class="quote__text" style="margin-top:16px">"[Client Feedback Placeholder — Reserved for verified client review on architectural planning and communication.]"</p>
+          </div>
+          <div class="quote__foot">
+            <span class="avatar"><span class="icon" aria-hidden="true">person</span></span>
+            <div><p class="quote__name">[Pravinsankar]</p><p class="quote__role">[Project Type — Architectural Design]</p></div>
+          </div>
+        </article>
+        <article class="quote reveal">
+          <div>
+            <div class="quote__top"><span class="icon quote__mark" aria-hidden="true">format_quote</span><span class="quote__rating">[RATING]</span></div>
+            <p class="quote__text" style="margin-top:16px">"[Client Feedback Placeholder — Reserved for verified client review on 2D CAD drafting precision and turnaround.]"</p>
+          </div>
+          <div class="quote__foot">
+            <span class="avatar"><span class="icon" aria-hidden="true">person</span></span>
+            <div><p class="quote__name">[Venkatesh]</p><p class="quote__role">[Project Type — 2D CAD Drawings]</p></div>
+          </div>
+        </article>
+        <article class="quote reveal">
+          <div>
+            <div class="quote__top"><span class="icon quote__mark" aria-hidden="true">format_quote</span><span class="quote__rating">[RATING]</span></div>
+            <p class="quote__text" style="margin-top:16px">"[Client Feedback Placeholder — Reserved for verified client review on 3D exterior and interior visualisation.]"</p>
+          </div>
+          <div class="quote__foot">
+            <span class="avatar"><span class="icon" aria-hidden="true">person</span></span>
+            <div><p class="quote__name">[Arun]</p><p class="quote__role">[Project Type — 3D Visualisation]</p></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 6. FAQ ================= -->
+  <section class="section section--alt" id="faq" aria-labelledby="faq-title">
+    <div class="container">
+      <div class="faq-layout">
+        <div class="faq-intro reveal">
+          <p class="eyebrow">GOT QUESTIONS?</p>
+          <h2 class="h2" id="faq-title">A Few Things You<br class="desk"> Might Want to Know.</h2>
+          <p class="lead">Starting a project can bring up plenty of questions. Here are some helpful answers to get you started.</p>
+        </div>
+
+        <div class="faq-list reveal">
+          <details class="faq-item" name="faq" open>
+            <summary>Q1. What services does ARUN CAD STUDIO offer? <span class="icon" aria-hidden="true">add</span></summary>
+            <p class="body-sm faq-answer">We offer design-related services such as architectural planning, 2D CAD drafting, 3D modelling, and architectural visualisation. Contact us to discuss your specific requirements and confirm the services available for your project.</p>
+          </details>
+          <!-- NOTE: The Figma design shows only the question text for Q2–Q7 (no answers).
+               The answers below are draft copy written to match the site's tone. Edit them freely. -->
+          <details class="faq-item" name="faq">
+            <summary>Q2. Can I discuss my project before placing an order? <span class="icon" aria-hidden="true">add</span></summary>
+            <p class="body-sm faq-answer">Yes. Send us an enquiry and we'll get in touch to talk through your ideas, requirements, and expectations before anything is confirmed.</p>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary>Q3. What information should I provide to get started? <span class="icon" aria-hidden="true">add</span></summary>
+            <p class="body-sm faq-answer">Tell us the type of space, approximate dimensions, your location, your timeline, and any reference images or ideas. Even a rough sketch helps us understand your vision.</p>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary>Q4. How much do your design services cost? <span class="icon" aria-hidden="true">add</span></summary>
+            <p class="body-sm faq-answer">Cost depends on the scope, size, and complexity of your project. Share your details through the enquiry form and we'll respond with guidance specific to your requirements.</p>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary>Q5. How long will my project take? <span class="icon" aria-hidden="true">add</span></summary>
+            <p class="body-sm faq-answer">Timelines vary with the service and the level of detail required. Once we understand your project, we'll give you a realistic estimate.</p>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary>Q6. Can I request changes to the design? <span class="icon" aria-hidden="true">add</span></summary>
+            <p class="body-sm faq-answer">Yes. We value your feedback throughout the process, and we'll discuss revisions with you as the design develops.</p>
+          </details>
+          <details class="faq-item" name="faq">
+            <summary>Q7. How can I get started? <span class="icon" aria-hidden="true">add</span></summary>
+            <p class="body-sm faq-answer">Fill in the enquiry form above with a few details about your project. We'll review it and get back to you to discuss the next steps.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 7. FINAL CTA ================= -->
+  <section class="cta" aria-labelledby="cta-title">
+    <div class="cta__bg"><img src="images/cta-bg.png" alt="" loading="lazy"></div>
+    <div class="cta__overlay"></div>
+    <div class="cta__inner reveal">
+      <h2 class="h2" id="cta-title">Your Next Project Starts<br class="desk"> With One Conversation.</h2>
+      <p class="lead">Have an idea, a project, or a vision waiting to take shape? Let's connect and explore what we can create together.</p>
+      <div class="cta__actions">
+        <a class="btn" href="#enquiry">Discuss Your Project <span class="icon" aria-hidden="true">arrow_forward</span></a>
+        <p class="cta__note">Let's create something meaningful.</p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+/* ============================================================
+   CONFIGURATION: paste your deployed Apps Script Web App URL here
+   ============================================================ */
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx-S6RZlAbS3_8WIXJhB0hbWKKWddY3cS8V5KzJ5Zo-acmw5py45tsua2rGqeXa77h5zQ/exec";
+
+(function () {
+  'use strict';
+  document.documentElement.classList.add('js');
+
+  /* ---------- Hide any image that fails to load (no broken-image icons) ---------- */
+  document.querySelectorAll('img').forEach(function (img) {
+    var hide = function () { img.classList.add('img-missing'); };
+    img.addEventListener('error', hide);
+    if (img.complete && img.naturalWidth === 0 && img.getAttribute('src')) hide();
+  });
+
+  /* ---------- Scroll reveal ---------- */
+  var reveals = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.12 });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add('is-in'); });
+  }
+
+  /* ---------- "Enquire …" buttons: preselect service + jump to form ---------- */
+  var form = document.getElementById('enquiryForm');
+  var typeSelect = document.getElementById('projectType');
+  document.querySelectorAll('[data-service]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      typeSelect.value = btn.getAttribute('data-service');
+      clearFieldError('projectType');
+      document.getElementById('enquiry').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(function () { document.getElementById('name').focus({ preventScroll: true }); }, 500);
+    });
+  });
+
+  /* ---------- Form logic ---------- */
+  var submitBtn = document.getElementById('submitBtn');
+  var submitLabel = document.getElementById('submitLabel');
+  var statusEl = document.getElementById('formStatus');
+  var isSubmitting = false;
+  var submissionId = newId();   // reused on retries so the backend can de-duplicate
+
+  var RULES = {
+    name:        function (v) { return !v ? 'Please enter your full name.' : (v.length < 2 ? 'Name looks too short.' : ''); },
+    email:       function (v) { return !v ? 'Please enter your email address.' : (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v) ? 'Enter a valid email address.' : ''); },
+    phone:       function (v) { return v && !/^[0-9+()\-.\s]{7,20}$/.test(v) ? 'Enter a valid phone number.' : ''; },
+    projectType: function (v) { return !v ? 'Please select a project type.' : ''; },
+    location:    function () { return ''; },
+    message:     function (v) { return !v ? 'Please tell us about your project.' : (v.length < 10 ? 'Please add a little more detail (10+ characters).' : ''); }
+  };
+
+  function newId() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10);
+  }
+  function collect() {
+    var g = function (id) { return (document.getElementById(id).value || '').trim(); };
+    return {
+      name: g('name'), email: g('email'), phone: g('phone'),
+      projectType: g('projectType'), location: g('location'), message: g('message'),
+      website: g('website'),               // honeypot
+      submissionId: submissionId,
+      pageUrl: location.href.slice(0, 200)
+    };
+  }
+  function setFieldError(key, msg) {
+    var wrap = form.querySelector('[data-field="' + key + '"]');
+    if (!wrap) return;
+    var control = wrap.querySelector('.control');
+    wrap.classList.toggle('has-error', !!msg);
+    wrap.querySelector('.field__error').textContent = msg || '';
+    if (msg) control.setAttribute('aria-invalid', 'true'); else control.removeAttribute('aria-invalid');
+  }
+  function clearFieldError(key) { setFieldError(key, ''); }
+  function validate(data) {
+    var errors = {};
+    Object.keys(RULES).forEach(function (k) {
+      var m = RULES[k](data[k]);
+      setFieldError(k, m);
+      if (m) errors[k] = m;
+    });
+    return errors;
+  }
+  function showStatus(type, msg) {
+    statusEl.className = 'status is-visible status--' + type;
+    statusEl.textContent = msg;
+  }
+  function hideStatus() { statusEl.className = 'status'; statusEl.textContent = ''; }
+  function setLoading(on) {
+    isSubmitting = on;
+    submitBtn.disabled = on;
+    submitBtn.classList.toggle('is-loading', on);
+    submitBtn.setAttribute('aria-busy', on ? 'true' : 'false');
+    submitLabel.textContent = on ? 'Sending…' : 'Send My Enquiry';
+  }
+
+  // Live re-validation once a field has shown an error
+  Object.keys(RULES).forEach(function (k) {
+    var el = document.getElementById(k);
+    var handler = function () {
+      var wrap = form.querySelector('[data-field="' + k + '"]');
+      if (wrap.classList.contains('has-error')) setFieldError(k, RULES[k]((el.value || '').trim()));
+    };
+    el.addEventListener('input', handler);
+    el.addEventListener('change', handler);
+    el.addEventListener('blur', function () {
+      if ((el.value || '').trim() !== '') setFieldError(k, RULES[k]((el.value || '').trim()));
+    });
+  });
+
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (isSubmitting) return;               // blocks double submits
+    hideStatus();
+
+    var data = collect();
+
+    // Honeypot filled → behave as if it worked, send nothing
+    if (data.website) { showStatus('success', 'Thank you! Your enquiry has been received.'); form.reset(); return; }
+
+    var errors = validate(data);
+    var firstBad = Object.keys(errors)[0];
+    if (firstBad) {
+      showStatus('error', 'Please fix the highlighted fields and try again.');
+      document.getElementById(firstBad).focus();
+      return;
+    }
+
+    if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL === 'YOUR_DEPLOYED_APPS_SCRIPT_URL') {
+      showStatus('error', 'The form is not connected yet. Set GOOGLE_SCRIPT_URL in index.html to your deployed Apps Script URL.');
+      return;
+    }
+
+    setLoading(true);
+    var controller = new AbortController();
+    var timer = setTimeout(function () { controller.abort(); }, 20000);
+
+    try {
+      /* Why text/plain? A JSON Content-Type triggers a CORS "preflight" (OPTIONS)
+         request, which Apps Script cannot answer. text/plain is a "simple request",
+         so it goes straight through, and Apps Script still receives the body. */
+      var res = await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(data),
+        signal: controller.signal
+      });
+
+      var json = null;
+      try { json = await res.json(); } catch (_) { /* non-JSON reply */ }
+
+      if (json && json.ok === true) {
+        // Real confirmation from the backend: it saved (or had already saved) the row.
+        showStatus('success', 'Thank you! Your enquiry has been received. We\'ll be in touch soon.');
+        form.reset();
+        Object.keys(RULES).forEach(clearFieldError);
+        submissionId = newId();             // fresh ID for the next enquiry
+      } else if (json && json.errors) {
+        Object.keys(json.errors).forEach(function (k) { setFieldError(k, json.errors[k]); });
+        showStatus('error', json.error || 'Please check the highlighted fields.');
+      } else if (json && json.error) {
+        showStatus('error', json.error);
+      } else {
+        showStatus('error', 'We couldn\'t confirm that your enquiry was saved (unexpected server reply). Your details are still in the form. Please try again.');
+      }
+    } catch (err) {
+      var msg = err && err.name === 'AbortError'
+        ? 'The request timed out, so we couldn\'t confirm your enquiry was saved. Your details are still in the form. Please try again.'
+        : 'Network problem: we couldn\'t confirm your enquiry was saved. Please check your connection and try again. Your details are still in the form.';
+      showStatus('error', msg);
+    } finally {
+      clearTimeout(timer);
+      setLoading(false);
+    }
+  });
+})();
+</script>
+</body>
+</html>
